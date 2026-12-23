@@ -52,7 +52,7 @@ function show(){$('form').hidden=!!user;$('view').hidden=!user;if(!user)return;
  const n=natal(user),date=$('date').value,r=reading(n,user,date,mode),e=n.e;
  $('out').innerHTML=card(`${mode==='day'?'流日':'流月'} ${r.gz}・${r.title}`,`<p class="big">${r.main}</p><ul>${li([r.focus,r.lu,r.ji,...r.hits])}</ul>`)
  +card('工作',`<p>${r.work}</p>`)+card('財運',`<p>${r.money}</p>`)+card('感情與桃花',`<p>${r.feel}。</p><p>${r.love}。</p>`)+card('身心',`<p>${r.body}</p>`)
- +`<details><summary>我的命盤</summary><p>八字：${e.getYear()}　${e.getMonth()}　${e.getDay()}　${e.getTime()}</p><p>大運：${dayun(n,user,date)||'未起運'}</p><ul>${li(n.a.palaces.map(p=>`${p.name} ${p.heavenlyStem}${p.earthlyBranch}：${p.majorStars.map(s=>s.name).join('、')||'無主星'}`))}</ul></details>`}
+ +`<details><summary>我的命盤</summary><p>八字：${e.getYear()}　${e.getMonth()}　${e.getDay()}　${e.getTime()}</p><p>大運：${dayun(n,user,date)||'未起運'}</p><p>紫微：</p><ul>${li(n.a.palaces.map(p=>`${p.name} ${p.heavenlyStem}${p.earthlyBranch}：${p.majorStars.map(s=>s.name).join('、')||'無主星'}`))}</ul></details>`}
 $('date').value=today();
 $('date').onchange=()=>{if(!$('date').value)$('date').value=today();show()};
 for(const m of ['day','month'])$(m).onclick=()=>{mode=m;$('day').classList.toggle('on',m==='day');$('month').classList.toggle('on',m==='month');show()};
