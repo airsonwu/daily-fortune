@@ -41,9 +41,10 @@ function reading(n,u,date,mode){const [y,m,d]=date.split('-').map(Number);
  const gui={甲:'丑未',戊:'丑未',庚:'丑未',乙:'子申',己:'子申',丙:'亥酉',丁:'亥酉',壬:'卯巳',癸:'卯巳',辛:'午寅'}[dm];
  const BZ=c=>'鼠牛虎兔龍蛇馬羊猴雞狗豬'[Z.indexOf(c)],DIR=c=>['北','東北','東北','東','東南','東南','南','西南','西南','西','西北','西北'][Z.indexOf(c)];
  const rs=marks.map(([k,v])=>[k,rel(b,v)]),bad=rs.filter(x=>x[1]==='沖'||x[1]==='害').length,he=rs.some(x=>x[1]==='合'||x[1]==='三合'),luGood=!!DO[luP];
- const level=bad>=2||(rs.some(x=>x[0]==='日支'&&x[1]==='沖')&&DO[jiP])?'謹慎':bad?'留意':he&&luGood?'大吉':he||luGood?'順利':'平順';
+ const level=bad>=2||(rs.some(x=>x[0]==='日支'&&x[1]==='沖')&&DO[jiP])?'不適合':bad?'謹慎':he&&luGood?'大吉':he||luGood?'順利':'平順';
  const tip=rs.map(([k,r],i)=>r==='沖'||r==='害'?`${b}與${k}${marks[i][1]}相${r}`:'').filter(Boolean);
  if((level==='大吉'||level==='順利')&&luGood)tip.push('適合：'+DO[luP]);
+ if(level==='不適合'&&DO[jiP])tip.push('不適合：'+DO[jiP]);
  if(gui.includes(b))tip.push(`${mode==='day'?'今天':'本月'}逢天乙貴人：貴人屬${BZ(b)}，方位${DIR(b)}`);
  return{level,tip,gz,god,palace,title:t[0],main:t[1],work:t[2],money:t[3],feel:t[4],body:t[5],love,hits,
   focus:`重心在「${palace}」：${P[palace]||''}`,
