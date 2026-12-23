@@ -37,7 +37,16 @@ function reading(n,u,date,mode){const [y,m,d]=date.split('-').map(Number);
  const isPeach=b===peach(n.e.getDayZhi())||b===peach(n.e.getYearZhi()),wealth=u.sex==='男'?/財/.test(god):/官|殺/.test(god),spouse=palace==='夫妻';
  const score=(isPeach?2:0)+(wealth?1:0)+(spouse?1:0);
  const love=score>=2?'桃花較旺：適合邀約、認識新朋友':score===1?'有一點人緣：自然互動，不必急著表態':'桃花平淡：顧好現有關係';
- return{gz,god,palace,title:t[0],main:t[1],work:t[2],money:t[3],feel:t[4],body:t[5],love,hits,
+ const DO={命宮:'開始新計畫、做重要決定',官祿:'面試、提案、談生意、送件',財帛:'談價格、收款、整理理財',夫妻:'談合作、約會、表達心意',遷移:'出行、拜訪客戶、拓展人脈'};
+ const gui={甲:'丑未',戊:'丑未',庚:'丑未',乙:'子申',己:'子申',丙:'亥酉',丁:'亥酉',壬:'卯巳',癸:'卯巳',辛:'午寅'}[dm];
+ const BZ=c=>'鼠牛虎兔龍蛇馬羊猴雞狗豬'[Z.indexOf(c)],DIR=c=>['北','東北','東北','東','東南','東南','南','西南','西南','西','西北','西北'][Z.indexOf(c)];
+ const rs=marks.map(([k,v])=>[k,rel(b,v)]),bad=rs.filter(x=>x[1]==='沖'||x[1]==='害').length,he=rs.some(x=>x[1]==='合'||x[1]==='三合'),luGood=!!DO[luP];
+ const level=bad>=2||(rs.some(x=>x[0]==='日支'&&x[1]==='沖')&&DO[jiP])?'謹慎':bad?'留意':he&&luGood?'大吉':he||luGood?'順利':'平順';
+ const tip={大吉:[],順利:[],平順:['按原定步調進行即可'],留意:['重要事情多核對一次，行程留彈性'],謹慎:['重要簽約、大額支出宜緩，先觀察']}[level];
+ if(level==='大吉'||level==='順利'){if(luGood)tip.push('適合：'+DO[luP]);else tip.push('適合：協調事情、與人合作');
+  tip.push('貴人生肖：屬'+[...gui].map(BZ).join('、屬'),'貴人方位：'+[...new Set([...gui].map(DIR))].join('、'));
+  if(gui.includes(b))tip.push((mode==='day'?'今天':'本月')+'逢您的天乙貴人')}
+ return{level,tip,gz,god,palace,title:t[0],main:t[1],work:t[2],money:t[3],feel:t[4],body:t[5],love,hits,
   focus:`重心在「${palace}」：${P[palace]||''}`,
   lu:luP?`順手處：${P[luP]}（${lu}化祿・${luP}）`:'',ji:jiP?`留意處：${P[jiP]}（${ji}化忌・${jiP}）`:''}}
 module.exports={natal,reading,tenGod,dayun};
@@ -50,7 +59,8 @@ const li=a=>a.filter(Boolean).map(v=>`<li>${v}</li>`).join('');
 const card=(h,c)=>`<section><h2>${h}</h2>${c}</section>`;
 function show(){$('form').hidden=!!user;$('view').hidden=!user;if(!user)return;
  const n=natal(user),date=$('date').value,r=reading(n,user,date,mode),e=n.e;
- $('out').innerHTML=card(`${mode==='day'?'流日':'流月'} ${r.gz}・${r.title}`,`<p class="big">${r.main}</p><ul>${li([r.focus,r.lu,r.ji,...r.hits])}</ul>`)
+ $('out').innerHTML=card(`${mode==='day'?'今日':'本月'}提醒：${r.level}`,`<ul>${li(r.tip)}</ul>`)
+ +card(`${mode==='day'?'流日':'流月'} ${r.gz}・${r.title}`,`<p class="big">${r.main}</p><ul>${li([r.focus,r.lu,r.ji,...r.hits])}</ul>`)
  +card('工作',`<p>${r.work}</p>`)+card('財運',`<p>${r.money}</p>`)+card('感情與桃花',`<p>${r.feel}。</p><p>${r.love}。</p>`)+card('身心',`<p>${r.body}</p>`)
  +`<details><summary>我的命盤</summary><p>八字：${e.getYear()}　${e.getMonth()}　${e.getDay()}　${e.getTime()}</p><p>大運：${dayun(n,user,date)||'未起運'}</p><p>紫微：</p><ul>${li(n.a.palaces.map(p=>`${p.name} ${p.heavenlyStem}${p.earthlyBranch}：${p.majorStars.map(s=>s.name).join('、')||'無主星'}`))}</ul></details>`}
 $('date').value=today();
