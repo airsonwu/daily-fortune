@@ -1,4 +1,5 @@
 const {Solar}=require('lunar-javascript'),{astro}=require('iztro');
+const {ORDER,PS}=require('./palace.js');
 const $=id=>document.getElementById(id),KEY='pinkyFortune1';
 const G='甲乙丙丁戊己庚辛壬癸',Z='子丑寅卯辰巳午未申酉戌亥';
 const T={ // 十神：標題,重點,工作,財運,感情,身心
@@ -49,20 +50,57 @@ function reading(n,u,date,mode){const [y,m,d]=date.split('-').map(Number);
  return{level,tip,gz,god,palace,title:t[0],main:t[1],work:t[2],money:t[3],feel:t[4],body:t[5],love,hits,
   focus:`重心在「${palace}」：${P[palace]||''}`,
   lu:luP?`順手處：${P[luP]}（${lu}化祿・${luP}）`:'',ji:jiP?`留意處：${P[jiP]}（${ji}化忌・${jiP}）`:''}}
-module.exports={natal,reading,tenGod,dayun};
+const li=a=>a.filter(Boolean).map(v=>`<li>${v}</li>`).join('');
+const card=(h,c)=>`<section><h2>${h}</h2>${c}</section>`;
+// 本命盤：固定解說，只根據本人命盤列出的內容
+const DM={甲:'像大樹：直接、有主見，重視成長與原則；要留意固執。',乙:'像花草：柔軟、善適應、懂得借力；要留意猶豫依賴。',丙:'像太陽：熱情開朗、樂於付出；要留意急躁、三分鐘熱度。',丁:'像燈火：細膩、專注、體貼；要留意多慮敏感。',戊:'像高山：穩重可靠、重承諾；要留意保守、轉彎慢。',己:'像田土：務實包容、善照顧人；要留意想太多、不易拒絕。',庚:'像刀劍：果斷、重義氣、執行力強；要留意言詞剛硬。',辛:'像珠玉：精緻、重品質與面子；要留意挑剔、在意評價。',壬:'像江河：靈活、視野廣、行動力強；要留意漂浮不定。',癸:'像雨露：聰明內斂、觀察細；要留意情緒化、藏心事。'};
+const GD={比肩:'自主獨立、靠自己，適合可自己掌握的工作',劫財:'重朋友、敢衝，金錢往來要有界線',食神:'溫和、重生活品質，擅長表達與教學',傷官:'點子多、不喜拘束，說話要留餘地',偏財:'善交際、機會感強，花錢大方',正財:'務實節儉、重穩定收入',七殺:'抗壓、有魄力，做事快也容易緊繃',正官:'守規矩、重名聲，適合有制度的環境',偏印:'直覺與鑽研力強，偏好獨立思考',正印:'好學、有長輩緣，重安全感'};
+const HUA=['祿（資源、順緣）','權（主導、掌控）','科（名聲、貴人）','忌（牽掛、需留意）'];
+const WX={甲:'木',乙:'木',丙:'火',丁:'火',戊:'土',己:'土',庚:'金',辛:'金',壬:'水',癸:'水',寅:'木',卯:'木',巳:'火',午:'火',辰:'土',戌:'土',丑:'土',未:'土',申:'金',酉:'金',亥:'水',子:'水'};
+const pname=p=>p.name==='命宮'?'命宮':p.name.replace(/宮$/,'').replace('交友','僕役');
+const YR={比肩:'靠自己推進的一年；適合建立個人專長，合作要分清權責。',劫財:'人情與競爭較多的一年；金錢往來、合夥、作保都要保守。',食神:'步調舒展的一年；適合學習、創作、教學，也別過度安逸。',傷官:'想求變、想表達的一年；適合提案與轉型，言行留分寸。',偏財:'機會與人脈活躍的一年；可多走動，投入前先評估風險。',正財:'重實績的一年；適合理財、置產規劃、把基礎打穩。',七殺:'挑戰與壓力較明顯的一年；排好優先順序，注意安全與休息。',正官:'重責任與名聲的一年；適合考試、升遷、照制度行事。',偏印:'適合沉澱研究的一年；進修有益，避免想多做少。',正印:'學習與得助的一年；可考證照、請教前輩。'};
+function years(n,u,from){const dm=n.e.getDayGan(),marks=[['出生年支',n.e.getYearZhi()],['月支',n.e.getMonthZhi()],['日支',n.e.getDayZhi()],['時支',n.e.getTimeZhi()]];
+ return Array.from({length:10},(_,i)=>{const y=from+i,date=`${y}-6-15`,gz=Solar.fromYmdHms(y,6,15,12,0,0).getLunar().getEightChar().getYear(),b=gz[1];
+  const dy=dayun(n,u,`${y}-12-31`),ms=dy?[...marks,['大運',dy[1]]]:marks;
+  const hits=ms.map(([k,v])=>[k,v,rel(b,v)]).filter(h=>h[2]).map(([k,v,r])=>`${b}與${k}${v}${r==='三合'?'半合':'相'+r}：${RT[r]}`);
+  const x=n.a.horoscope(date,4).yearly,where=star=>{const p=n.a.palaces.find(p=>[...p.majorStars,...p.minorStars].some(z=>z.name===star));return p?pname(p):''};
+  const palace=pname(n.a.palaces[x.index]),lu=x.mutagen[0],ji=x.mutagen[3],luP=where(lu),jiP=where(ji);
+  return{y,gz,god:tenGod(dm,gz[0]),hits,palace,lu:luP?`順手處：${P[luP]}（${lu}化祿・${luP}）`:'',ji:jiP?`留意處：${P[jiP]}（${ji}化忌・${jiP}）`:''}})}
+function chart(n,u){const e=n.e,dm=e.getDayGan(),K=['Year','Month','Day','Time'],L=['年柱','月柱','日柱','時柱'];
+ const pillars=K.map((k,i)=>{const gan=e['get'+k+'Gan'](),zhi=e['get'+k+'Zhi'](),hide=e['get'+k+'HideGan']();
+  return{label:L[i],gan,zhi,god:k==='Day'?'日主':tenGod(dm,gan),hide:hide.map(g=>({g,god:tenGod(dm,g)}))}});
+ const wx={木:0,火:0,土:0,金:0,水:0};pillars.forEach(p=>{wx[WX[p.gan]]++;wx[WX[p.zhi]]++});
+ const cnt={};pillars.forEach((p,i)=>{if(i!==2)cnt[p.god]=(cnt[p.god]||0)+1;const g=p.hide[0].god;cnt[g]=(cnt[g]||0)+1});
+ const max=Math.max(...Object.values(cnt)),top=Object.keys(cnt).filter(k=>cnt[k]===max);
+ const yun=e.getYun(u.sex==='男'?1:0),start=yun.getStartSolar().toYmd();
+ const dayuns=yun.getDaYun().slice(1,9).map((x,i)=>({year:+start.slice(0,4)+i*10,gz:x.getGanZhi(),god:tenGod(dm,x.getGanZhi()[0])}));
+ const ps=n.a.palaces,mut=s=>({祿:0,權:1,科:2,忌:3})[s.mutagen];
+ const palaces=ps.map((p,i)=>{let stars=p.majorStars,borrow=false;if(!stars.length){stars=ps[(i+6)%12].majorStars;borrow=true}
+  return{name:pname(p),gz:p.heavenlyStem+p.earthlyBranch,borrow,stars:stars.map(s=>s.name),own:p.majorStars.map(s=>s.name),body:p.isBodyPalace,
+   hua:[...p.majorStars,...p.minorStars].filter(s=>mut(s)!==undefined).map(s=>`${s.name}化${HUA[mut(s)]}`)}});
+ return{dm,pillars,wx,top,cnt,dayuns,start,palaces}}
+function chartHtml(n,u){const c=chart(n,u),order=ORDER;
+ const now=+new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric'}).format(new Date());
+ const ln=years(n,u,now).map(v=>`<details${v.y===now?' open':''}><summary>${v.y}　${v.gz}・${v.god}</summary><p>${YR[v.god]}</p><ul>${li([`重心在「${v.palace}」：${P[v.palace]||''}`,v.lu,v.ji,...v.hits])}</ul></details>`).join('');
+ const table=`<table><tr>${c.pillars.map(p=>`<th>${p.label}</th>`).join('')}</tr><tr>${c.pillars.map(p=>`<td><small>${p.god}</small><b>${p.gan}</b><br><b>${p.zhi}</b><small>${p.hide.map(h=>h.g+h.god).join('<br>')}</small></td>`).join('')}</tr></table>`;
+ const none=Object.keys(c.wx).filter(k=>!c.wx[k]);
+ const wx=`<p>${Object.entries(c.wx).map(([k,v])=>`${k} ${v}`).join('　')}</p><p>${none.length?`天干地支表面沒有「${none.join('、')}」（未計藏干）。`:'五行表面都有出現。'}數量多寡不直接代表吉凶。</p>`;
+ const pal=order.map(name=>c.palaces.find(p=>p.name===name)).filter(Boolean).map(p=>`<details${p.name==='命宮'?' open':''}><summary>${p.name}${p.body?'・身宮':''}　${p.gz}　${p.own.join('、')||'無主星'}</summary><p>主題：${P[p.name]}</p>${p.borrow?'<p>本宮無主星，借對宮主星參看。</p>':''}<ul>${li([...p.stars.map(s=>`${s}：${PS[s][p.name]}`),...p.hua])}</ul></details>`).join('');
+ return card('八字命盤',table)+card(`日主 ${c.dm}`,`<p>${DM[c.dm]}</p>`)
+ +card('較明顯的十神',`<ul>${li(c.top.map(g=>`${g}（${c.cnt[g]} 個）：${GD[g]}`))}</ul>`)+card('五行分布',wx)
+ +`<section><details class="fold"><summary><h2>大運（每十年）</h2></summary>${`<p>約 ${c.start} 起運</p><ul>${li(c.dayuns.map(d=>`${d.year}–${d.year+9}　${d.gz}・${d.god}：${GD[d.god]}`))}</ul>`}</details></section>`+`<section><details class="fold"><summary><h2>流年（今年起十年）</h2></summary>${ln}<p>八字流年以立春換年，紫微流年依農曆年。</p></details></section>`+card('紫微十二宮',pal)+card('怎麼看','<p>這是依固定規則整理的性格傾向，不是定論。時辰不確定時，命盤可能差很多。本盤未做真太陽時校正。</p>')}
+module.exports={natal,reading,tenGod,dayun,chart,years};
 if(typeof document!=='undefined'){
 let mode='day';
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date());
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
 let user=load();
-const li=a=>a.filter(Boolean).map(v=>`<li>${v}</li>`).join('');
-const card=(h,c)=>`<section><h2>${h}</h2>${c}</section>`;
 function show(){$('form').hidden=!!user;$('view').hidden=!user;if(!user)return;
  const n=natal(user),date=$('date').value,r=reading(n,user,date,mode),e=n.e;
  $('out').innerHTML=card(`${mode==='day'?'今日':'本月'}提醒：${r.level}`,r.tip.length?`<ul>${li(r.tip)}</ul>`:'')
  +card(`${mode==='day'?'流日':'流月'} ${r.gz}・${r.title}`,`<p class="big">${r.main}</p><ul>${li([r.focus,r.lu,r.ji,...r.hits])}</ul>`)
  +card('工作',`<p>${r.work}</p>`)+card('財運',`<p>${r.money}</p>`)+card('感情與桃花',`<p>${r.feel}。</p><p>${r.love}。</p>`)+card('身心',`<p>${r.body}</p>`)
- +`<details><summary>我的命盤</summary><p>八字：${e.getYear()}　${e.getMonth()}　${e.getDay()}　${e.getTime()}</p><p>大運：${dayun(n,user,date)||'未起運'}</p><p>紫微：</p><ul>${li(n.a.palaces.map(p=>`${p.name} ${p.heavenlyStem}${p.earthlyBranch}：${p.majorStars.map(s=>s.name).join('、')||'無主星'}`))}</ul></details>`}
+ +`<details><summary>我的命盤</summary>${chartHtml(n,user)}</details>`}
 $('date').value=today();
 $('date').onchange=()=>{if(!$('date').value)$('date').value=today();show()};
 for(const m of ['day','month'])$(m).onclick=()=>{mode=m;$('day').classList.toggle('on',m==='day');$('month').classList.toggle('on',m==='month');show()};
